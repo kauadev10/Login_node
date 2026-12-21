@@ -3,13 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login</title>
+    <title>Timão Login — Sport Club Corinthians Paulista</title>
     <style>
       :root {
-        color-scheme: light;
-        font-family: Arial, sans-serif;
-        background: #f4f6f8;
-        color: #1f2933;
+        color-scheme: dark;
+        font-family: 'Arial Black', Arial, sans-serif;
+        --preto: #000000;
+        --branco: #ffffff;
+        --carvao: #0d0f11;
+        --grafite: #16181b;
+        --borda: #2b2f35;
+        --apagado: #9aa3ad;
+        --vermelho: #c3161c;
       }
 
       * {
@@ -22,21 +27,90 @@
         margin: 0;
         place-items: center;
         padding: 24px;
+        background:
+          radial-gradient(circle at 50% 0%, #1b1f24 0%, #000000 60%),
+          repeating-linear-gradient(135deg, #000000 0 44px, #0e0e0e 44px 88px);
+        color: var(--branco);
       }
 
       main {
-        width: min(100%, 400px);
-        padding: 32px;
-        border: 1px solid #d9e0e7;
-        border-radius: 12px;
-        background: #ffffff;
-        box-shadow: 0 8px 24px rgb(31 41 51 / 8%);
+        width: min(100%, 440px);
+        overflow: hidden;
+        border: 2px solid var(--branco);
+        border-radius: 18px;
+        background: var(--carvao);
+        box-shadow:
+          0 0 0 6px #000000,
+          0 24px 70px rgb(0 0 0 / 85%);
+      }
+
+      .escudo-area {
+        display: grid;
+        padding: 28px 28px 8px;
+        gap: 10px;
+        justify-items: center;
+      }
+
+      .escudo {
+        width: 128px;
+        height: 128px;
+        cursor: pointer;
+        filter: drop-shadow(0 6px 14px rgb(0 0 0 / 70%));
+        transition: transform 0.25s ease;
+      }
+
+      .escudo:hover {
+        transform: rotate(-6deg) scale(1.06);
       }
 
       h1 {
-        margin: 0 0 24px;
-        font-size: 1.75rem;
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: 3px;
         text-align: center;
+        text-transform: uppercase;
+      }
+
+      .subtitulo {
+        margin: 0;
+        color: var(--apagado);
+        font-family: Arial, sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .ticker {
+        overflow: hidden;
+        margin-top: 18px;
+        border-top: 2px solid var(--branco);
+        border-bottom: 2px solid var(--branco);
+        background: var(--branco);
+        color: var(--preto);
+      }
+
+      .ticker span {
+        display: inline-block;
+        padding: 7px 0;
+        animation: correr 22s linear infinite;
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        white-space: nowrap;
+      }
+
+      @keyframes correr {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ticker span { animation: none; }
+        .escudo { transition: none; }
+      }
+
+      .conteudo {
+        padding: 26px 28px 30px;
       }
 
       form {
@@ -47,48 +121,94 @@
       label {
         display: grid;
         gap: 8px;
-        font-weight: 600;
+        color: var(--apagado);
+        font-family: Arial, sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
       }
 
       input,
       button {
         width: 100%;
-        min-height: 44px;
-        border-radius: 6px;
+        min-height: 46px;
+        border-radius: 8px;
         font: inherit;
       }
 
       input {
-        padding: 10px 12px;
-        border: 1px solid #b8c2cc;
+        padding: 10px 14px;
+        border: 1px solid var(--borda);
+        background: var(--grafite);
+        color: var(--branco);
+        font-family: Arial, sans-serif;
+        font-size: 1rem;
+        font-weight: 400;
+      }
+
+      input::placeholder {
+        color: #5b636c;
       }
 
       input:focus {
-        border-color: #2563eb;
-        outline: 3px solid rgb(37 99 235 / 20%);
+        border-color: var(--branco);
+        outline: 3px solid rgb(255 255 255 / 22%);
       }
 
       button {
-        margin-top: 8px;
         border: 0;
-        background: #2563eb;
-        color: #ffffff;
+        background: var(--branco);
+        color: var(--preto);
         cursor: pointer;
-        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
       }
 
       button:hover {
-        background: #1d4ed8;
+        background: #d4d4d4;
+      }
+
+      .secundario {
+        margin-top: 12px;
+        border: 2px solid var(--branco);
+        background: transparent;
+        color: var(--branco);
+      }
+
+      .secundario:hover {
+        background: var(--branco);
+        color: var(--preto);
+      }
+
+      #mensagem {
+        min-height: 22px;
+        margin: 18px 0 0;
+        font-family: Arial, sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-align: center;
       }
 
       #admin-panel {
-        margin-top: 28px;
-        border-top: 1px solid #d9e0e7;
+        margin-top: 26px;
+        border-top: 2px solid var(--borda);
         padding-top: 20px;
       }
 
       #admin-panel h2 {
-        font-size: 1.25rem;
+        margin: 0 0 14px;
+        font-size: 1.05rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      #admin-message {
+        color: var(--apagado);
+        font-family: Arial, sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
       }
 
       .table-wrapper {
@@ -98,78 +218,181 @@
       table {
         width: 100%;
         border-collapse: collapse;
+        font-family: Arial, sans-serif;
         text-align: left;
+      }
+
+      th {
+        color: var(--apagado);
+        font-size: 0.7rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
       }
 
       th,
       td {
         padding: 10px 8px;
-        border-bottom: 1px solid #d9e0e7;
+        border-bottom: 1px solid var(--borda);
+        font-size: 0.85rem;
         vertical-align: middle;
       }
 
       td button {
-        min-width: 90px;
+        min-width: 130px;
+        min-height: 36px;
         margin: 0;
-        background: #b42318;
+        background: var(--vermelho);
+        color: var(--branco);
+        font-size: 0.7rem;
       }
 
       td button:hover {
-        background: #912018;
+        background: #8f1015;
+      }
+
+      footer {
+        padding: 16px 28px 22px;
+        border-top: 1px solid var(--borda);
+        color: #6c757e;
+        font-family: Arial, sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-align: center;
+        text-transform: uppercase;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>Entrar</h1>
+      <div class="escudo-area">
+        <svg
+          class="escudo"
+          id="escudo"
+          viewBox="0 0 200 200"
+          role="img"
+          aria-label="Escudo do Corinthians"
+        >
+          <circle cx="100" cy="100" r="98" fill="#000000" />
+          <circle cx="100" cy="100" r="94" fill="#ffffff" />
+          <circle cx="100" cy="100" r="76" fill="#000000" />
+          <circle cx="100" cy="100" r="72" fill="#ffffff" />
+          <circle cx="100" cy="100" r="69" fill="#000000" />
 
-      <form id="login-form">
-        <label for="email">
-          Email
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-          />
-        </label>
+          <path id="arco-cima" d="M 20,100 A 80,80 0 0 1 180,100" fill="none" />
+          <path id="arco-baixo" d="M 10,100 A 90,90 0 0 0 190,100" fill="none" />
 
-        <label for="senha">
-          Senha
-          <input
-            id="senha"
-            name="senha"
-            type="password"
-            autocomplete="current-password"
-            required
-          />
-        </label>
+          <text
+            fill="#000000"
+            font-family="Arial Black, Arial, sans-serif"
+            font-size="15"
+            letter-spacing="2.2"
+          >
+            <textPath href="#arco-cima" startOffset="50%" text-anchor="middle">
+              SPORT CLUB
+            </textPath>
+          </text>
 
-        <button type="submit">Entrar</button>
-      </form>
+          <text
+            fill="#000000"
+            font-family="Arial Black, Arial, sans-serif"
+            font-size="13"
+            letter-spacing="1.6"
+          >
+            <textPath href="#arco-baixo" startOffset="50%" text-anchor="middle">
+              CORINTHIANS PAULISTA
+            </textPath>
+          </text>
 
-      <p id="mensagem" role="status"></p>
-      <button id="logout-button" type="button" hidden>Sair</button>
+          <g stroke="#ffffff" stroke-linecap="round" fill="none">
+            <g transform="rotate(38 100 100)">
+              <line x1="100" y1="42" x2="100" y2="158" stroke-width="7" />
+              <ellipse cx="100" cy="46" rx="9" ry="16" fill="#ffffff" stroke="none" />
+            </g>
+            <g transform="rotate(-38 100 100)">
+              <line x1="100" y1="42" x2="100" y2="158" stroke-width="7" />
+              <ellipse cx="100" cy="46" rx="9" ry="16" fill="#ffffff" stroke="none" />
+            </g>
+          </g>
 
-      <section id="admin-panel" aria-labelledby="admin-title" hidden>
-        <h2 id="admin-title">Painel administrativo</h2>
-        <button id="refresh-users" type="button">Atualizar usuários</button>
-        <p id="admin-message" role="status"></p>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Tipo</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody id="users-list"></tbody>
-          </table>
-        </div>
-      </section>
+          <g stroke="#ffffff" stroke-linecap="round" fill="none">
+            <circle cx="100" cy="56" r="8" stroke-width="6" />
+            <line x1="100" y1="64" x2="100" y2="148" stroke-width="8" />
+            <line x1="74" y1="76" x2="126" y2="76" stroke-width="7" />
+            <path d="M 66,112 C 66,142 82,152 100,152 C 118,152 134,142 134,112" stroke-width="8" />
+            <line x1="58" y1="106" x2="74" y2="116" stroke-width="7" />
+            <line x1="142" y1="106" x2="126" y2="116" stroke-width="7" />
+          </g>
+        </svg>
+
+        <h1>Vai Corinthians</h1>
+        <p class="subtitulo">Área restrita da Fiel</p>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <span>
+          🖤🤍 SALVE O CORINTHIANS • O CAMPEÃO DOS CAMPEÕES • ETERNAMENTE DENTRO DO NOSSO CORAÇÃO • 1910 •
+          🖤🤍 SALVE O CORINTHIANS • O CAMPEÃO DOS CAMPEÕES • ETERNAMENTE DENTRO DO NOSSO CORAÇÃO • 1910 •
+        </span>
+      </div>
+
+      <div class="conteudo">
+        <form id="login-form">
+          <label for="email">
+            E-mail da Fiel
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="gavioes@parquesaojorge.com"
+              required
+            />
+          </label>
+
+          <label for="senha">
+            Senha (não vale 1910)
+            <input
+              id="senha"
+              name="senha"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+          </label>
+
+          <button type="submit">Entrar em campo</button>
+        </form>
+
+        <p id="mensagem" role="status"></p>
+        <button id="logout-button" class="secundario" type="button" hidden>
+          Sair de campo
+        </button>
+
+        <section id="admin-panel" aria-labelledby="admin-title" hidden>
+          <h2 id="admin-title">🦅 Comissão técnica</h2>
+          <button id="refresh-users" class="secundario" type="button">
+            Escalar o time
+          </button>
+          <p id="admin-message" role="status"></p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Torcedor</th>
+                  <th>E-mail</th>
+                  <th>Camisa</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="users-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <footer>Sport Club Corinthians Paulista · Fundado em 1910 · Aqui é Corinthians</footer>
     </main>
 
     <script>
@@ -180,9 +403,25 @@
       const adminPanel = document.querySelector('#admin-panel');
       const adminMessage = document.querySelector('#admin-message');
       const usersList = document.querySelector('#users-list');
+      const escudo = document.querySelector('#escudo');
+
+      const GRITOS_DA_FIEL = [
+        'VAI CORINTHIANS! 🖤🤍',
+        'O BANDO DE LOUCOS TÁ NA ÁREA! 🦅',
+        'ELE É O CAMPEÃO DOS CAMPEÕES! 🏆',
+        'SALVE O CORINTHIANS! 📣',
+        'A FIEL NÃO PARA DE CANTAR! 🎶'
+      ];
+      let gritoAtual = 0;
+
+      const FALHA_DE_CONEXAO = 'A API foi pro vestiário. Tenta de novo, Fiel.';
+
+      function nomeDaCamisa(role) {
+        return role === 'admin' ? 'Capitão (admin)' : 'Titular (user)';
+      }
 
       async function carregarUsuarios() {
-        adminMessage.textContent = 'Carregando usuários...';
+        adminMessage.textContent = 'Chamando a torcida...';
         usersList.replaceChildren();
 
         try {
@@ -192,7 +431,7 @@
           const usuarios = await resposta.json();
 
           if (!resposta.ok) {
-            adminMessage.textContent = usuarios.erro || 'Não foi possível carregar os usuários.';
+            adminMessage.textContent = usuarios.erro || 'Não deu pra escalar o time.';
             return;
           }
 
@@ -206,9 +445,9 @@
 
             nome.textContent = usuario.nome;
             email.textContent = usuario.email;
-            role.textContent = usuario.role || 'user';
+            role.textContent = nomeDaCamisa(usuario.role || 'user');
             botaoExcluir.type = 'button';
-            botaoExcluir.textContent = 'Apagar';
+            botaoExcluir.textContent = '🟥 Cartão vermelho';
             botaoExcluir.addEventListener('click', () => excluirUsuario(usuario));
 
             acao.append(botaoExcluir);
@@ -216,15 +455,15 @@
             usersList.append(linha);
           }
 
-          adminMessage.textContent = `${usuarios.length} usuário(s) encontrado(s).`;
+          adminMessage.textContent = `${usuarios.length} torcedor(es) na arquibancada.`;
         } catch {
-          adminMessage.textContent = 'Não foi possível conectar à API.';
+          adminMessage.textContent = FALHA_DE_CONEXAO;
         }
       }
 
       async function excluirUsuario(usuario) {
         const confirmado = window.confirm(
-          `Tem certeza que deseja apagar a conta de ${usuario.email}? Esta ação não pode ser desfeita.`
+          `Expulsar ${usuario.email} do Parque São Jorge? Não tem VAR pra reverter.`
         );
 
         if (!confirmado) return;
@@ -237,13 +476,13 @@
 
           if (!resposta.ok) {
             const resultado = await resposta.json();
-            adminMessage.textContent = resultado.erro || 'Não foi possível apagar o usuário.';
+            adminMessage.textContent = resultado.erro || 'O juiz não aceitou a expulsão.';
             return;
           }
 
           await carregarUsuarios();
         } catch {
-          adminMessage.textContent = 'Não foi possível conectar à API.';
+          adminMessage.textContent = FALHA_DE_CONEXAO;
         }
       }
 
@@ -253,7 +492,7 @@
         const dados = new FormData(event.currentTarget);
         const email = dados.get('email');
         const senha = dados.get('senha');
-        mensagem.textContent = 'Entrando...';
+        mensagem.textContent = 'Entrando em campo... 🖤🤍';
 
         try {
           const resposta = await fetch('/user/login', {
@@ -264,7 +503,7 @@
           const resultado = await resposta.json();
 
           if (!resposta.ok) {
-            mensagem.textContent = resultado.erro || 'Não foi possível entrar.';
+            mensagem.textContent = `🚩 Impedido! ${resultado.erro || 'Não foi dessa vez.'}`;
             return;
           }
 
@@ -276,11 +515,11 @@
 
           if (!respostaPerfil.ok) {
             tokenAutenticacao = null;
-            mensagem.textContent = perfil.erro || 'Não foi possível carregar o perfil.';
+            mensagem.textContent = `🚩 Impedido! ${perfil.erro || 'Perfil não carregou.'}`;
             return;
           }
 
-          mensagem.textContent = `Olá, ${perfil.nome}! Seu email é ${perfil.email}.`;
+          mensagem.textContent = `GOOOL! Salve, ${perfil.nome}! Aqui é Corinthians! ⚫⚪`;
           logoutButton.hidden = false;
 
           if (perfil.role === 'admin') {
@@ -288,11 +527,16 @@
             await carregarUsuarios();
           }
         } catch {
-          mensagem.textContent = 'Não foi possível conectar à API.';
+          mensagem.textContent = FALHA_DE_CONEXAO;
         }
       });
 
       document.querySelector('#refresh-users').addEventListener('click', carregarUsuarios);
+
+      escudo.addEventListener('click', () => {
+        mensagem.textContent = GRITOS_DA_FIEL[gritoAtual];
+        gritoAtual = (gritoAtual + 1) % GRITOS_DA_FIEL.length;
+      });
 
       logoutButton.addEventListener('click', () => {
         tokenAutenticacao = null;
@@ -301,9 +545,8 @@
         adminPanel.hidden = true;
         usersList.replaceChildren();
         adminMessage.textContent = '';
-        mensagem.textContent = 'Você saiu da sessão.';
+        mensagem.textContent = 'Saiu de campo. Volta logo, Fiel! 🦅';
       });
-
     </script>
   </body>
 </html>
