@@ -4,167 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login</title>
-    <style>
-      :root {
-        color-scheme: light;
-        font-family: Arial, sans-serif;
-        background: #f4f6f8;
-        color: #1f2933;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        display: grid;
-        min-height: 100vh;
-        margin: 0;
-        place-items: center;
-        padding: 24px;
-      }
-
-      main {
-        width: min(100%, 400px);
-        padding: 32px;
-        border: 1px solid #d9e0e7;
-        border-radius: 12px;
-        background: #ffffff;
-        box-shadow: 0 8px 24px rgb(31 41 51 / 8%);
-      }
-
-      h1 {
-        margin: 0 0 24px;
-        font-size: 1.75rem;
-        text-align: center;
-      }
-
-      form {
-        display: grid;
-        gap: 16px;
-      }
-
-      label {
-        display: grid;
-        gap: 8px;
-        font-weight: 600;
-      }
-
-      input,
-      button {
-        width: 100%;
-        min-height: 44px;
-        border-radius: 6px;
-        font: inherit;
-      }
-
-      input {
-        padding: 10px 12px;
-        border: 1px solid #b8c2cc;
-      }
-
-      input:focus {
-        border-color: #2563eb;
-        outline: 3px solid rgb(37 99 235 / 20%);
-      }
-
-      button {
-        margin-top: 8px;
-        border: 0;
-        background: #2563eb;
-        color: #ffffff;
-        cursor: pointer;
-        font-weight: 700;
-      }
-
-      button:hover {
-        background: #1d4ed8;
-      }
-
-      #admin-panel {
-        margin-top: 28px;
-        border-top: 1px solid #d9e0e7;
-        padding-top: 20px;
-      }
-
-      #admin-panel h2 {
-        font-size: 1.25rem;
-      }
-
-      .table-wrapper {
-        overflow-x: auto;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-      }
-
-      th,
-      td {
-        padding: 10px 8px;
-        border-bottom: 1px solid #d9e0e7;
-        vertical-align: middle;
-      }
-
-      td button {
-        min-width: 90px;
-        margin: 0;
-        background: #b42318;
-      }
-
-      td button:hover {
-        background: #912018;
-      }
-    </style>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main>
-      <h1>Entrar</h1>
+    <main class="card">
+      <section id="login-view" aria-labelledby="login-title">
+        <h1 id="login-title">Entrar</h1>
+        <form id="login-form">
+          <label for="email">
+            Email
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </label>
+          <label for="senha">
+            Senha
+            <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit">Entrar</button>
+        </form>
+      </section>
 
-      <form id="login-form">
-        <label for="email">
-          Email
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            required
-          />
-        </label>
-
-        <label for="senha">
-          Senha
-          <input
-            id="senha"
-            name="senha"
-            type="password"
-            autocomplete="current-password"
-            required
-          />
-        </label>
-
-        <button type="submit">Entrar</button>
-      </form>
-
-      <p id="mensagem" role="status"></p>
-      <button id="logout-button" type="button" hidden>Sair</button>
+      <section id="authenticated-view" aria-live="polite" hidden>
+        <p id="mensagem" class="message"></p>
+        <button id="logout-button" type="button" class="secondary-button">Sair</button>
+      </section>
 
       <section id="admin-panel" aria-labelledby="admin-title" hidden>
         <h2 id="admin-title">Painel administrativo</h2>
         <button id="refresh-users" type="button">Atualizar usuários</button>
-        <p id="admin-message" role="status"></p>
+        <p id="admin-message" class="message" role="status"></p>
         <div class="table-wrapper">
           <table>
             <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Tipo</th>
-                <th>Ação</th>
-              </tr>
+              <tr><th>Nome</th><th>Email</th><th>Tipo</th><th>Ação</th></tr>
             </thead>
             <tbody id="users-list"></tbody>
           </table>
@@ -172,138 +43,7 @@
       </section>
     </main>
 
-    <script>
-      let tokenAutenticacao = null;
-      const loginForm = document.querySelector('#login-form');
-      const mensagem = document.querySelector('#mensagem');
-      const logoutButton = document.querySelector('#logout-button');
-      const adminPanel = document.querySelector('#admin-panel');
-      const adminMessage = document.querySelector('#admin-message');
-      const usersList = document.querySelector('#users-list');
-
-      async function carregarUsuarios() {
-        adminMessage.textContent = 'Carregando usuários...';
-        usersList.replaceChildren();
-
-        try {
-          const resposta = await fetch('/admin/users', {
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
-          const usuarios = await resposta.json();
-
-          if (!resposta.ok) {
-            adminMessage.textContent = usuarios.erro || 'Não foi possível carregar os usuários.';
-            return;
-          }
-
-          for (const usuario of usuarios) {
-            const linha = document.createElement('tr');
-            const nome = document.createElement('td');
-            const email = document.createElement('td');
-            const role = document.createElement('td');
-            const acao = document.createElement('td');
-            const botaoExcluir = document.createElement('button');
-
-            nome.textContent = usuario.nome;
-            email.textContent = usuario.email;
-            role.textContent = usuario.role || 'user';
-            botaoExcluir.type = 'button';
-            botaoExcluir.textContent = 'Apagar';
-            botaoExcluir.addEventListener('click', () => excluirUsuario(usuario));
-
-            acao.append(botaoExcluir);
-            linha.append(nome, email, role, acao);
-            usersList.append(linha);
-          }
-
-          adminMessage.textContent = `${usuarios.length} usuário(s) encontrado(s).`;
-        } catch {
-          adminMessage.textContent = 'Não foi possível conectar à API.';
-        }
-      }
-
-      async function excluirUsuario(usuario) {
-        const confirmado = window.confirm(
-          `Tem certeza que deseja apagar a conta de ${usuario.email}? Esta ação não pode ser desfeita.`
-        );
-
-        if (!confirmado) return;
-
-        try {
-          const resposta = await fetch(`/admin/users/${encodeURIComponent(usuario._id)}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
-
-          if (!resposta.ok) {
-            const resultado = await resposta.json();
-            adminMessage.textContent = resultado.erro || 'Não foi possível apagar o usuário.';
-            return;
-          }
-
-          await carregarUsuarios();
-        } catch {
-          adminMessage.textContent = 'Não foi possível conectar à API.';
-        }
-      }
-
-      loginForm.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        const dados = new FormData(event.currentTarget);
-        const email = dados.get('email');
-        const senha = dados.get('senha');
-        mensagem.textContent = 'Entrando...';
-
-        try {
-          const resposta = await fetch('/user/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, senha })
-          });
-          const resultado = await resposta.json();
-
-          if (!resposta.ok) {
-            mensagem.textContent = resultado.erro || 'Não foi possível entrar.';
-            return;
-          }
-
-          tokenAutenticacao = resultado.token;
-          const respostaPerfil = await fetch('/user/me', {
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
-          const perfil = await respostaPerfil.json();
-
-          if (!respostaPerfil.ok) {
-            tokenAutenticacao = null;
-            mensagem.textContent = perfil.erro || 'Não foi possível carregar o perfil.';
-            return;
-          }
-
-          mensagem.textContent = `Olá, ${perfil.nome}! Seu email é ${perfil.email}.`;
-          logoutButton.hidden = false;
-
-          if (perfil.role === 'admin') {
-            adminPanel.hidden = false;
-            await carregarUsuarios();
-          }
-        } catch {
-          mensagem.textContent = 'Não foi possível conectar à API.';
-        }
-      });
-
-      document.querySelector('#refresh-users').addEventListener('click', carregarUsuarios);
-
-      logoutButton.addEventListener('click', () => {
-        tokenAutenticacao = null;
-        loginForm.reset();
-        logoutButton.hidden = true;
-        adminPanel.hidden = true;
-        usersList.replaceChildren();
-        adminMessage.textContent = '';
-        mensagem.textContent = 'Você saiu da sessão.';
-      });
-
-    </script>
+    <script type="module" src="/js/app.js"></script>
   </body>
 </html>
+
