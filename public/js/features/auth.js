@@ -1,7 +1,6 @@
-import { getProfile, login } from '../api.js';
-import { session } from '../state.js';
+import { login, refreshAccessToken } from '../api.js';
 
-export function setupAuthFeature({ form, loginView, authenticatedView, message, logoutButton, onAdmin, onLogout }) {
+export function setupAuthFeature({ form, message }) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -14,36 +13,20 @@ export function setupAuthFeature({ form, loginView, authenticatedView, message, 
         return;
       }
 
-      session.token = result.data.token;
-      const profileResult = await getProfile(session.token);
-      if (!profileResult.response.ok) {
-        logout();
-        message.textContent = profileResult.data.erro || 'Não foi possível carregar o perfil.';
-        return;
-      }
-
-      session.profile = profileResult.data;
-      loginView.hidden = true;
-      authenticatedView.hidden = false;
-      message.textContent = `Olá, ${session.profile.nome}! Seu email é ${session.profile.email}.`;
-      if (session.profile.role === 'admin') onAdmin();
+      window.location.assign('/dashboard');
     } catch {
       message.textContent = 'Não foi possível conectar à API.';
     }
   });
 
-  logoutButton.addEventListener('click', () => {
-    logout();
-    form.reset();
-    loginView.hidden = false;
-    authenticatedView.hidden = true;
-    message.textContent = '';
-    onLogout();
-  });
-}
+  void restoreSession();
 
-function logout() {
-  session.token = null;
-  session.profile = null;
+  async function restoreSession() {
+    try {
+      if (await refreshAccessToken()) window.location.replace('/dashboard');
+    } catch {
+      message.textContent = 'Não foi possível verificar sua sessão.';
+    }
+  }
 }
 

@@ -1,5 +1,50 @@
 import { autenticarUsuario, buscarUsuarioPorId, salvarUsuario } from '../services/userService.js';
+import Usuario from '../models/Usuario.js';
+import {
+  criarRefreshSession,
+  revogarRefreshSession,
+  rotacionarRefreshSession
+} from '../services/refreshTokenService.js';
 import jwt from 'jsonwebtoken';
+
+const REFRESH_COOKIE_NAME = 'refreshToken';
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+
+function refreshCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/'
+  };
+}
+
+function setRefreshCookie(res, refreshSession) {
+  res.cookie(REFRESH_COOKIE_NAME, refreshSession.token, {
+    ...refreshCookieOptions(),
+    maxAge: refreshSession.expiresAt.getTime() - Date.now()
+  });
+}
+
+function clearRefreshCookie(res) {
+  res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions());
+  res.clearCookie(REFRESH_COOKIE_NAME, { ...refreshCookieOptions(), path: '/user/auth' });
+}
+
+function gerarAccessToken(usuario) {
+  return jwt.sign(
+    { id: usuario._id.toString(), email: usuario.email },
+    process.env.JWT_SECRET,
+    { expiresIn: ACCESS_TOKEN_TTL_SECONDS }
+  );
+}
+
+function accessTokenResponse(usuario) {
+  return {
+    token: gerarAccessToken(usuario),
+    expiresIn: ACCESS_TOKEN_TTL_SECONDS
+  };
+}
 
 export async function criarUsuario(req, res){
   const { nome, email, senha, idade } = req.body;
@@ -80,14 +125,16 @@ export async function validarLogin(req, res){
     return res.status(401).json({ erro: "Email ou senha inválidos" });
   }
 
-  const token = jwt.sign(
-  { id: usuarioValidado._id, email: usuarioValidado.email },
-  process.env.JWT_SECRET,
-  { expiresIn: "1h" }
-  );
+  if (req.cookies?.[REFRESH_COOKIE_NAME]) {
+    await revogarRefreshSession(req.cookies[REFRESH_COOKIE_NAME]);
+  }
+
+  const refreshSession = await criarRefreshSession(usuarioValidado._id);
+  clearRefreshCookie(res);
+  setRefreshCookie(res, refreshSession);
 
   return res.status(200).json({
-    token,
+    ...accessTokenResponse(usuarioValidado),
     usuario:{
       email: usuarioValidado.email,
       nome: usuarioValidado.nome
@@ -104,4 +151,37 @@ export async function obterMeuPerfil(req, res){
   }else{
     return res.status(200).json(perfilUsuario);
   }
+}
+
+export async function renovarAccessToken(req, res) {
+  const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
+
+  if (!refreshToken) {
+    return res.status(401).json({ erro: 'Sessão ausente ou expirada' });
+  }
+
+  const refreshSession = await rotacionarRefreshSession(refreshToken);
+
+  if (!refreshSession) {
+    clearRefreshCookie(res);
+    return res.status(401).json({ erro: 'Sessão ausente ou expirada' });
+  }
+
+  const usuario = await Usuario.findById(refreshSession.userId).select('_id email');
+
+  if (!usuario) {
+    await revogarRefreshSession(refreshSession.token);
+    clearRefreshCookie(res);
+    return res.status(401).json({ erro: 'Sessão ausente ou expirada' });
+  }
+
+  clearRefreshCookie(res);
+  setRefreshCookie(res, refreshSession);
+  return res.json(accessTokenResponse(usuario));
+}
+
+export async function encerrarSessao(req, res) {
+  await revogarRefreshSession(req.cookies?.[REFRESH_COOKIE_NAME]);
+  clearRefreshCookie(res);
+  return res.status(204).end();
 }

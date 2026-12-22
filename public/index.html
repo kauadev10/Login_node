@@ -23,24 +23,7 @@
         </form>
       </section>
 
-      <section id="authenticated-view" aria-live="polite" hidden>
-        <p id="mensagem" class="message"></p>
-        <button id="logout-button" type="button" class="secondary-button">Sair</button>
-      </section>
-
-      <section id="admin-panel" aria-labelledby="admin-title" hidden>
-        <h2 id="admin-title">Painel administrativo</h2>
-        <button id="refresh-users" type="button">Atualizar usuários</button>
-        <p id="admin-message" class="message" role="status"></p>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr><th>Nome</th><th>Email</th><th>Tipo</th><th>Ação</th></tr>
-            </thead>
-            <tbody id="users-list"></tbody>
-          </table>
-        </div>
-      </section>
+      <p id="mensagem" class="message" role="status"></p>
     </main>
 
     <script type="module" src="/js/app.js"></script>

@@ -7,7 +7,7 @@ export function setupAdminFeature({ panel, refreshButton, message, usersList }) 
     usersList.replaceChildren();
 
     try {
-      const result = await getUsers(session.token);
+      const result = await getUsers();
       if (!result.response.ok) {
         message.textContent = result.data.erro || 'Não foi possível carregar os usuários.';
         return;
@@ -39,7 +39,7 @@ function createUserRow(user, refresh) {
   deleteButton.addEventListener('click', async () => {
     const confirmed = window.confirm(`Tem certeza que deseja apagar a conta de ${user.email}? Esta ação não pode ser desfeita.`);
     if (!confirmed) return;
-    const result = await deleteUser(session.token, user._id);
+    const result = await deleteUser(user._id);
     if (result.response.ok) await refresh();
   });
   actionCell.append(deleteButton);
