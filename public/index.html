@@ -174,6 +174,7 @@
 
     <script>
       let tokenAutenticacao = null;
+      let refreshTokenAutenticacao = localStorage.getItem('refreshToken');
       const loginForm = document.querySelector('#login-form');
       const mensagem = document.querySelector('#mensagem');
       const logoutButton = document.querySelector('#logout-button');
@@ -181,14 +182,62 @@
       const adminMessage = document.querySelector('#admin-message');
       const usersList = document.querySelector('#users-list');
 
+      function limparSessaoLocal(texto) {
+        tokenAutenticacao = null;
+        refreshTokenAutenticacao = null;
+        localStorage.removeItem('refreshToken');
+        loginForm.reset();
+        logoutButton.hidden = true;
+        adminPanel.hidden = true;
+        usersList.replaceChildren();
+        adminMessage.textContent = '';
+        if (texto) {
+          mensagem.textContent = texto;
+        }
+      } 
+      async function renovarToken() {
+        if (!refreshTokenAutenticacao) return false;
+
+        const resposta = await fetch('/user/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: refreshTokenAutenticacao })
+        });
+
+        if (!resposta.ok) return false;
+
+        const dados = await resposta.json();
+        tokenAutenticacao = dados.token;
+        return true;
+      }
+
+      async function fetchComAuth(url, opcoes = {}) {
+        const headers = {
+          ...(opcoes.headers || {}),
+          Authorization: `Bearer ${tokenAutenticacao}`
+        };
+
+        let resposta = await fetch(url, { ...opcoes, headers });
+
+        if (resposta.status === 401) {
+          const renovado = await renovarToken();
+          if (renovado) {
+            headers.Authorization = `Bearer ${tokenAutenticacao}`;
+            resposta = await fetch(url, { ...opcoes, headers });
+          } else {
+            limparSessaoLocal('Sua sessão expirou. Faça login novamente.');
+          }
+        }
+
+        return resposta;
+      }
+
       async function carregarUsuarios() {
         adminMessage.textContent = 'Carregando usuários...';
         usersList.replaceChildren();
 
         try {
-          const resposta = await fetch('/admin/users', {
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
+          const resposta = await fetchComAuth('/admin/users');
           const usuarios = await resposta.json();
 
           if (!resposta.ok) {
@@ -230,10 +279,10 @@
         if (!confirmado) return;
 
         try {
-          const resposta = await fetch(`/admin/users/${encodeURIComponent(usuario._id)}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
+          const resposta = await fetchComAuth(
+            `/admin/users/${encodeURIComponent(usuario._id)}`,
+            { method: 'DELETE' }
+          );
 
           if (!resposta.ok) {
             const resultado = await resposta.json();
@@ -244,6 +293,24 @@
           await carregarUsuarios();
         } catch {
           adminMessage.textContent = 'Não foi possível conectar à API.';
+        }
+      }
+
+      async function carregarPerfil() {
+        const respostaPerfil = await fetchComAuth('/user/me');
+        const perfil = await respostaPerfil.json();
+
+        if (!respostaPerfil.ok) {
+          limparSessaoLocal(perfil.erro || 'Não foi possível carregar o perfil.');
+          return;
+        }
+
+        mensagem.textContent = `Olá, ${perfil.nome}! Seu email é ${perfil.email}.`;
+        logoutButton.hidden = false;
+
+        if (perfil.role === 'admin') {
+          adminPanel.hidden = false;
+          await carregarUsuarios();
         }
       }
 
@@ -269,24 +336,10 @@
           }
 
           tokenAutenticacao = resultado.token;
-          const respostaPerfil = await fetch('/user/me', {
-            headers: { Authorization: `Bearer ${tokenAutenticacao}` }
-          });
-          const perfil = await respostaPerfil.json();
+          refreshTokenAutenticacao = resultado.refreshToken;
+          localStorage.setItem('refreshToken', refreshTokenAutenticacao);
 
-          if (!respostaPerfil.ok) {
-            tokenAutenticacao = null;
-            mensagem.textContent = perfil.erro || 'Não foi possível carregar o perfil.';
-            return;
-          }
-
-          mensagem.textContent = `Olá, ${perfil.nome}! Seu email é ${perfil.email}.`;
-          logoutButton.hidden = false;
-
-          if (perfil.role === 'admin') {
-            adminPanel.hidden = false;
-            await carregarUsuarios();
-          }
+          await carregarPerfil();
         } catch {
           mensagem.textContent = 'Não foi possível conectar à API.';
         }
@@ -294,16 +347,26 @@
 
       document.querySelector('#refresh-users').addEventListener('click', carregarUsuarios);
 
-      logoutButton.addEventListener('click', () => {
-        tokenAutenticacao = null;
-        loginForm.reset();
-        logoutButton.hidden = true;
-        adminPanel.hidden = true;
-        usersList.replaceChildren();
-        adminMessage.textContent = '';
-        mensagem.textContent = 'Você saiu da sessão.';
+      logoutButton.addEventListener('click', async () => {
+        try {
+          if (refreshTokenAutenticacao) {
+            await fetch('/user/logout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refreshToken: refreshTokenAutenticacao })
+            });
+          }
+        } finally {
+          limparSessaoLocal('Você saiu da sessão.');
+        }
       });
 
+      // Restaura sessão automaticamente se já houver refreshToken salvo
+      if (refreshTokenAutenticacao) {
+        renovarToken().then((renovado) => {
+          if (renovado) carregarPerfil();
+        });
+      }
     </script>
   </body>
 </html>

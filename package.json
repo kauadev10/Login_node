@@ -1,10 +1,21 @@
 {
   "name": "estudo-auth-api",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22"
+  "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/kauadev10/Login_node#readme",
+  "bugs": {
+    "url": "https://github.com/kauadev10/Login_node/issues"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kauadev10/Login_node.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server.js",
   "scripts": {
     "start": "node --env-file=.env src/server.js",
     "seed": "node --env-file=.env src/seed.js",
@@ -16,10 +27,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2"
   },
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "engines": {
+    "node": ">=22"
+  }
 }
