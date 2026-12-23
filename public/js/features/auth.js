@@ -7,7 +7,7 @@ export function setupAuthFeature({ form, message }) {
     message.textContent = 'Entrando...';
 
     try {
-      const result = await login(data.get('email'), data.get('senha'));
+      const result = await login(data.get('email'), data.get('password'));
       if (!result.response.ok) {
         message.textContent = result.data.erro || 'Não foi possível entrar.';
         return;

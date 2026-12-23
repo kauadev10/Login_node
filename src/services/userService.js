@@ -1,40 +1,40 @@
-import Usuario from '../models/Usuario.js';
+import User from '../models/User.js';
 import bcrypt from 'bcrypt';
 
-export async function listarUsuariosAdmin() {
-  return Usuario.find().select('nome email idade role createdAt');
+export async function listUsersForAdmin() {
+  return User.find().select('nome email idade role createdAt');
 }
 
-export async function salvarUsuario(dados) {
-  const senhaHash = await bcrypt.hash(dados.senha, 12)
+export async function saveUser(data) {
+  const passwordHash = await bcrypt.hash(data.senha, 12)
 
-  const usuarioCriptografado = {
-    nome: dados.nome,
-    email: dados.email,
-    senhaHash: senhaHash,
-    idade: dados.idade
+  const userWithHashedPassword = {
+    nome: data.nome,
+    email: data.email,
+    senhaHash: passwordHash,
+    idade: data.idade
   };
 
-  return Usuario.create(usuarioCriptografado);
+  return User.create(userWithHashedPassword);
 }
 
-export async function autenticarUsuario(email, senha) {
-  const usuario = await Usuario.findOne({ email });
+export async function authenticateUser(email, password) {
+  const user = await User.findOne({ email });
 
-  if (!usuario) return null;
+  if (!user) return null;
 
-  const senhaCorreta = await bcrypt.compare(senha, usuario.senhaHash);
+  const isPasswordValid = await bcrypt.compare(password, user.senhaHash);
 
-  if (!senhaCorreta) return null;
+  if (!isPasswordValid) return null;
 
-  return usuario;
+  return user;
 }
 
-export async function buscarUsuarioPorId(id){
-  const usuario = Usuario.findById(id);
-  return usuario.select('-senhaHash')
+export async function findUserById(id){
+  const user = User.findById(id);
+  return user.select('-senhaHash')
 }
 
-export async function excluirUsuarioPorId(id) {
-  return Usuario.findByIdAndDelete(id);
+export async function deleteUserById(id) {
+  return User.findByIdAndDelete(id);
 }

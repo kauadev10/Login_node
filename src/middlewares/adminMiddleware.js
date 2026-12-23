@@ -1,9 +1,9 @@
-import Usuario from '../models/Usuario.js';
+import User from '../models/User.js';
 
 export async function adminMiddleware(req, res, next) {
-  const usuario = await Usuario.findById(req.auth.id).select('role');
+  const user = await User.findById(req.auth.id).select('role');
 
-  if (!usuario || usuario.role !== 'admin') {
+  if (!user || user.role !== 'admin') {
     return res.status(404).json({ erro: 'Página não encontrada' });
   }
 

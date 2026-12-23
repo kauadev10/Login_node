@@ -19,7 +19,7 @@ logoutButton.addEventListener('click', async () => {
       return;
     }
 
-    limparSessao();
+    clearSession();
     window.location.replace('/');
   } catch {
     profileMessage.textContent = 'Não foi possível conectar à API para encerrar a sessão.';
@@ -27,13 +27,13 @@ logoutButton.addEventListener('click', async () => {
 });
 
 window.addEventListener('auth:expired', () => {
-  limparSessao();
+  clearSession();
   window.location.replace('/');
 });
 
-void carregarPerfil();
+void loadProfile();
 
-async function carregarPerfil() {
+async function loadProfile() {
   try {
     if (!await refreshAccessToken()) {
       window.location.replace('/');
@@ -57,7 +57,7 @@ async function carregarPerfil() {
   }
 }
 
-function limparSessao() {
+function clearSession() {
   session.token = null;
   session.tokenExpiresAt = 0;
   session.profile = null;

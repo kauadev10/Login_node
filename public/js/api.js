@@ -64,12 +64,12 @@ async function authorizedRequest(url, options = {}) {
   return parseResponse(response);
 }
 
-export async function login(email, senha) {
+export async function login(email, password) {
   const response = await fetch('/user/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
-    body: JSON.stringify({ email, senha })
+    body: JSON.stringify({ email, senha: password })
   });
   return parseResponse(response);
 }

@@ -23,11 +23,11 @@ async function createSession(userId, absoluteExpiresAt = new Date(Date.now() + R
   return { token, expiresAt };
 }
 
-export function criarRefreshSession(userId) {
+export function createRefreshSession(userId) {
   return createSession(userId);
 }
 
-export async function rotacionarRefreshSession(token) {
+export async function rotateRefreshSession(token) {
   if (typeof token !== 'string' || token.length === 0) return null;
 
   const session = await RefreshSession.findOneAndDelete({
@@ -41,12 +41,12 @@ export async function rotacionarRefreshSession(token) {
   return { userId: session.userId, ...nextSession };
 }
 
-export async function revogarRefreshSession(token) {
+export async function revokeRefreshSession(token) {
   if (typeof token !== 'string' || token.length === 0) return;
   await RefreshSession.deleteOne({ tokenHash: hashToken(token) });
 }
 
-export async function buscarRefreshSessionAtiva(token) {
+export async function findActiveRefreshSession(token) {
   if (typeof token !== 'string' || token.length === 0) return null;
 
   return RefreshSession.findOne({

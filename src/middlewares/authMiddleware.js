@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-function verificarAutorizacao(req) {
+function verifyAuthorization(req) {
   const authorization = req.headers.authorization;
 
   if (!authorization || !authorization.startsWith('Bearer ')) {
@@ -15,7 +15,7 @@ export function authMiddleware(req, res, next) {
   let payload;
 
   try {
-    payload = verificarAutorizacao(req);
+    payload = verifyAuthorization(req);
   } catch {
     return res.status(401).json({ erro: 'Token ausente, inválido ou expirado' });
   }
@@ -28,7 +28,7 @@ export function authNotFoundMiddleware(req, res, next) {
   let payload;
 
   try {
-    payload = verificarAutorizacao(req);
+    payload = verifyAuthorization(req);
   } catch {
     return res.status(404).json({ erro: 'Página não encontrada' });
   }

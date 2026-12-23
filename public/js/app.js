@@ -3,6 +3,6 @@ import { setupAuthFeature } from './features/auth.js';
 
 setupAuthFeature({
   form: document.querySelector('#login-form'),
-  message: document.querySelector('#mensagem')
+  message: document.querySelector('#message')
 });
 
