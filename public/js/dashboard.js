@@ -1,5 +1,6 @@
 import { getProfile, logout, refreshAccessToken } from './api.js';
 import { setupAdminFeature } from './features/admin.js';
+import { animateEntrance } from './motion.js';
 import { session } from './state.js';
 
 const profileMessage = document.querySelector('#profile-message');
@@ -7,8 +8,22 @@ const logoutButton = document.querySelector('#logout-button');
 const adminFeature = setupAdminFeature({
   panel: document.querySelector('#admin-panel'),
   refreshButton: document.querySelector('#refresh-users'),
+  searchForm: document.querySelector('#user-search-form'),
+  searchInput: document.querySelector('#user-search'),
+  roleFilter: document.querySelector('#role-filter'),
+  sortField: document.querySelector('#sort-field'),
+  sortDirection: document.querySelector('#sort-direction'),
+  previousButton: document.querySelector('#previous-page'),
+  nextButton: document.querySelector('#next-page'),
+  pageLabel: document.querySelector('#page-label'),
   message: document.querySelector('#admin-message'),
-  usersList: document.querySelector('#users-list')
+  usersList: document.querySelector('#users-list'),
+  summary: {
+    total: document.querySelector('#summary-total'),
+    admins: document.querySelector('#summary-admins'),
+    recent: document.querySelector('#summary-recent')
+  },
+  deleteDialog: document.querySelector('#delete-confirmation')
 });
 
 logoutButton.addEventListener('click', async () => {
@@ -48,6 +63,7 @@ async function loadProfile() {
 
     session.profile = result.data;
     profileMessage.textContent = `Olá, ${result.data.nome}! Seu email é ${result.data.email}.`;
+    animateEntrance(document.querySelector('.dashboard-header'));
 
     if (result.data.role === 'admin') {
       adminFeature.show();

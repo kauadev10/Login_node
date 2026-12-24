@@ -78,8 +78,20 @@ export async function getProfile() {
   return authorizedRequest('/user/me');
 }
 
-export async function getUsers() {
-  return authorizedRequest('/admin/users');
+export async function getAdminSummary() {
+  return authorizedRequest('/admin/summary');
+}
+
+export async function getUsers(filters) {
+  const query = new URLSearchParams({
+    q: filters.query,
+    role: filters.role,
+    page: String(filters.page),
+    limit: String(filters.limit),
+    sort: filters.sort,
+    direction: filters.direction
+  });
+  return authorizedRequest(`/admin/users?${query}`);
 }
 
 export async function deleteUser(userId) {

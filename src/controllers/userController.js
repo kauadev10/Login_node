@@ -1,5 +1,6 @@
 import { authenticateUser, findUserById, saveUser } from '../services/userService.js';
 import User from '../models/User.js';
+import { getJwtSigningOptions } from '../config/jwt.js';
 import {
   createRefreshSession,
   revokeRefreshSession,
@@ -33,9 +34,9 @@ function clearRefreshCookie(res) {
 
 function generateAccessToken(user) {
   return jwt.sign(
-    { id: user._id.toString(), email: user.email },
+    {},
     process.env.JWT_SECRET,
-    { expiresIn: ACCESS_TOKEN_TTL_SECONDS }
+    { ...getJwtSigningOptions(ACCESS_TOKEN_TTL_SECONDS), subject: user._id.toString() }
   );
 }
 

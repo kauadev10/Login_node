@@ -8,6 +8,7 @@ import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 const dashboardPage = fileURLToPath(new URL('./views/dashboard.html', import.meta.url));
+const motionModules = fileURLToPath(new URL('../node_modules/motion/dist/es/', import.meta.url));
 app.use(express.json());
 app.use(cookieParser());
 
@@ -15,9 +16,11 @@ app.use('/user', router);
 app.use('/admin', adminRouter);
 
 app.get('/dashboard', dashboardAuthMiddleware, (req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.sendFile(dashboardPage);
 });
 
+app.use('/vendor/motion', express.static(motionModules, { maxAge: '1y', immutable: true }));
 app.use(express.static('public'));
 
 app.use(errorHandler);

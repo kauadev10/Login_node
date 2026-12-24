@@ -14,5 +14,6 @@ export async function dashboardAuthMiddleware(req, res, next) {
     return res.redirect('/');
   }
 
+  res.set('Cache-Control', 'no-store');
   return next();
 }
