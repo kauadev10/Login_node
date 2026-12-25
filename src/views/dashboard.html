@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minha área</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="card dashboard-card">
+      <header class="dashboard-header">
+        <div>
+        <h1 id="dashboard-title">Minha área</h1>
+        <p id="profile-message" class="message" role="status">Carregando seu perfil...</p>
+        </div>
+        <button id="logout-button" type="button" class="secondary-button">Sair</button>
+      </header>
+
+      <section id="admin-panel" aria-labelledby="admin-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Administração</p>
+            <h2 id="admin-title">Usuários</h2>
+          </div>
+          <button id="refresh-users" type="button" class="secondary-button">Atualizar</button>
+        </div>
+
+        <div class="summary-grid" aria-label="Resumo de usuários">
+          <article class="summary-card">
+            <span>Total de usuários</span>
+            <strong id="summary-total">—</strong>
+          </article>
+          <article class="summary-card">
+            <span>Administradores</span>
+            <strong id="summary-admins">—</strong>
+          </article>
+          <article class="summary-card">
+            <span>Novos nos últimos 7 dias</span>
+            <strong id="summary-recent">—</strong>
+          </article>
+        </div>
+
+        <form id="user-search-form" class="filter-form">
+          <label for="user-search">Buscar por nome ou email
+            <input id="user-search" name="q" type="search" maxlength="100" />
+          </label>
+          <label for="role-filter">Papel
+            <select id="role-filter">
+              <option value="all">Todos</option>
+              <option value="user">Usuário</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </label>
+          <label for="sort-field">Ordenar por
+            <select id="sort-field">
+              <option value="createdAt">Data de cadastro</option>
+              <option value="name">Nome</option>
+              <option value="email">Email</option>
+              <option value="role">Papel</option>
+            </select>
+          </label>
+          <label for="sort-direction">Ordem
+            <select id="sort-direction">
+              <option value="desc">Decrescente</option>
+              <option value="asc">Crescente</option>
+            </select>
+          </label>
+          <button type="submit">Buscar</button>
+        </form>
+
+        <p id="admin-message" class="message" role="status"></p>
+        <div class="table-wrapper">
+          <table aria-describedby="admin-message">
+            <thead>
+              <tr><th>Nome</th><th>Email</th><th>Papel</th><th>Cadastro</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="users-list"></tbody>
+          </table>
+        </div>
+        <nav class="pagination" aria-label="Paginação de usuários">
+          <button id="previous-page" type="button" class="secondary-button">Anterior</button>
+          <span id="page-label" aria-live="polite">Página 1</span>
+          <button id="next-page" type="button" class="secondary-button">Próxima</button>
+        </nav>
+      </section>
+    </main>
+
+    <dialog id="delete-confirmation" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <form method="dialog" class="confirm-dialog">
+        <h2 id="delete-title">Excluir usuário?</h2>
+        <p id="delete-description">A conta de <strong id="delete-user-email"></strong> será removida. Esta ação não pode ser desfeita.</p>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="secondary-button">Cancelar</button>
+          <button type="submit" value="delete" class="danger-button">Excluir</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/js/dashboard.js"></script>
+  </body>
+</html>

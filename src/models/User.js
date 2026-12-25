@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const UsuarioSchema = new mongoose.Schema({
+const UserSchema = new mongoose.Schema({
   nome: { type: String, required: true},
   email: { type: String, required: true, unique: true},
   senhaHash: { type: String, required: true},
@@ -9,6 +9,6 @@ const UsuarioSchema = new mongoose.Schema({
 }, { timestamps:(true)} )
 
 
-const Usuario = mongoose.model('Usuario', UsuarioSchema);
+const User = mongoose.model('Usuario', UserSchema);
 
-export default Usuario;
+export default User;
